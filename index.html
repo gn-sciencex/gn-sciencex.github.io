@@ -1745,9 +1745,7 @@
         }
 
         function linksAndDownloads() {
-            openSettingsPopup("Links and Downloads", `
-                ${backButton("showSettingsMenu", "Settings")}
-            `);
+            openSettingsPopup("Links and Downloads", `<button class="settings-button" onclick="loadMoreLinks()">Alternate Links</button><button class="settings-button" onclick="showDownloadMenu()">Download Options</button><button class="settings-button" onclick="openMartyAboutBlank()">Open in about:blank</button><button class="settings-button" onclick="openBlobNull()">Open in blob:null</button>${backButton("showSettingsMenu", "Settings")}`);
         }
 
         document.getElementById('settings').addEventListener('click', showSettingsMenu);
