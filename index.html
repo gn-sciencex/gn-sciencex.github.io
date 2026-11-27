@@ -7,7 +7,6 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="theme-color" content="#14161d">
     <meta name="color-scheme" content="light dark">
-
     <title>GN Science - Master physics, chemistry, biology, and more with free, interactive learning resources built for the modern student.</title>
     <link rel="canonical" href="https://gn-sciencex.github.io/">
     <meta name="title" content="GN Science">
@@ -59,6 +58,14 @@
             "description": "Master physics, chemistry, biology, and more with free, interactive learning resources built for the modern student."
         }
     </script>
+    <script>
+        try {
+            if (localStorage.getItem("wideLayout") !== "off") document.documentElement.classList.add("wide-layout");
+        } catch (e) {
+            document.documentElement.classList.add("wide-layout");
+        }
+    </script>
+
 
     <script>
         (async function() {
@@ -287,7 +294,7 @@
         }
 
         .nav-container {
-            max-width: 1400px;
+            max-width: var(--page-max, 1400px);
             margin: 0 auto;
             padding: 0.85rem 1.25rem;
             display: flex;
@@ -399,7 +406,7 @@
 
         main {
             flex: 1;
-            max-width: 1400px;
+            max-width: var(--page-max, 1400px);
             margin: 0 auto;
             padding: 2rem 1.25rem 6rem;
             width: 100%;
@@ -811,8 +818,22 @@
 
         .ad-wrap {
             margin: 0 auto;
-            max-width: 1400px;
+            max-width: var(--page-max, 1400px);
             padding: 0 1.25rem;
+        }
+
+        html.wide-layout {
+            --page-max: none;
+        }
+
+        @media (min-width: 769px) {
+
+            html.wide-layout .nav-container,
+            html.wide-layout main,
+            html.wide-layout .ad-wrap {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
         }
 
         @media (max-width: 900px) {
@@ -1641,8 +1662,7 @@
             }
         }
 
-
-        function darkMode() {
+        function darkMode(btn) {
             document.body.classList.toggle("dark-mode");
             const isDark = document.body.classList.contains("dark-mode");
             localStorage.setItem("theme", isDark ? "dark" : "light");
@@ -1651,6 +1671,20 @@
             if (themeMeta) {
                 themeMeta.setAttribute("content", isDark ? "#14161d" : "#ffffff");
             }
+
+            if (btn) btn.textContent = "Dark Mode: " + (isDark ? "On" : "Off");
+        }
+
+        function isWideLayout() {
+            return document.documentElement.classList.contains("wide-layout");
+        }
+
+        function toggleWideLayout(btn) {
+            const on = document.documentElement.classList.toggle("wide-layout");
+            try {
+                localStorage.setItem("wideLayout", on ? "on" : "off");
+            } catch (e) {}
+            if (btn) btn.textContent = "Wide Card Layout: " + (on ? "On" : "Off");
         }
 
         const SITE_TITLE = document.title;
@@ -1722,30 +1756,17 @@
         }
 
         function themeSettings() {
-            openSettingsPopup("Theme Settings", `
-                <button class="settings-button" onclick="darkMode()">Toggle Dark Mode</button>
-                ${backButton("showSettingsMenu", "Settings")}
-            `);
+            openSettingsPopup("Theme Settings", `<button class="settings-button" onclick="darkMode(this)">Dark Mode: ${document.body.classList.contains("dark-mode") ? "On" : "Off"}</button><button class="settings-button" onclick="toggleWideLayout(this)">Wide Card Layout: ${isWideLayout() ? "On" : "Off"}</button>${backButton("showSettingsMenu", "Settings")}`);
         }
 
         function tabCloak() {
-            openSettingsPopup("Tab Cloak Settings", `
-                <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem;">
-                    <label for="tab-cloak-title-input" style="font-weight: 600; font-size: 0.9rem; color: var(--text-main);">Set Page Title</label>
-                    <input type="text" id="tab-cloak-title-input" placeholder="e.g. Google, Canvas, Home" oninput="cloakName(this.value)">
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem;">
-                    <label for="tab-cloak-icon-input" style="font-weight: 600; font-size: 0.9rem; color: var(--text-main);">Set Icon</label>
-                    <input type="text" id="tab-cloak-icon-input" placeholder="e.g. https://google.com/favicon.ico" oninput="cloakIcon(this.value)">
-                </div>
-                ${backButton("showSettingsMenu", "Settings")}
-            `);
+            openSettingsPopup("Tab Cloak Settings", `<div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem;"><label for="tab-cloak-title-input" style="font-weight: 600; font-size: 0.9rem; color: var(--text-main);">Set Page Title</label><input type="text" id="tab-cloak-title-input" placeholder="e.g. Google, Canvas, Home" oninput="cloakName(this.value)"></div><div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem;"><label for="tab-cloak-icon-input" style="font-weight: 600; font-size: 0.9rem; color: var(--text-main);">Set Icon</label><input type="text" id="tab-cloak-icon-input" placeholder="e.g. https://google.com/favicon.ico" oninput="cloakIcon(this.value)"></div>${backButton("showSettingsMenu", "Settings")}`);
             document.getElementById('tab-cloak-title-input').value = getCloakName();
             document.getElementById('tab-cloak-icon-input').value = getCloakIcon();
         }
 
         function linksAndDownloads() {
-            openSettingsPopup("Links and Downloads", `<button class="settings-button" onclick="loadMoreLinks()">Alternate Links</button><button class="settings-button" onclick="showDownloadMenu()">Download Options</button><button class="settings-button" onclick="openMartyAboutBlank()">Open in about:blank</button><button class="settings-button" onclick="openBlobNull()">Open in blob:null</button>${backButton("showSettingsMenu", "Settings")}`);
+            openSettingsPopup("Links and Downloads", `<button class="settings-button" onclick="loadMoreLinks()">Alternate Links</button><button class="settings-button" onclick="showDownloadMenu()">Download Options</button><button class="settings-button" onclick="openBlank()">Open in about:blank</button><button class="settings-button" onclick="openBlobNull()">Open in blob:null</button>${backButton("showSettingsMenu", "Settings")}`);
         }
 
         document.getElementById('settings').addEventListener('click', showSettingsMenu);
@@ -1870,7 +1891,7 @@
             document.getElementById('popupOverlay').style.display = "flex";
         }
 
-        function openMartyAboutBlank() {
+        function openBlank() {
             const newWindow = window.open("about:blank", "_blank");
             if (!newWindow) {
                 alert("Pop-up blocked! Please allow pop-ups for this site.");
